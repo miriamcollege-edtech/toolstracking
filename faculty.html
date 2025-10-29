@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Miriam College Department Digital Tools & Process Mapping Survey - Help us improve teaching, collaboration, and communication">
+    <meta name="keywords" content="Miriam College, survey, digital tools, process mapping, education">
+    <meta name="author" content="Miriam College Digital Learning & Innovation Office">
+    <title>MC Digital Tools Survey | Miriam College</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --color-primary: hsl(231, 100%, 27%);
+            --color-primary-light: hsl(231, 100%, 35%);
+            --color-accent: hsl(41, 97%, 55%);
+            --color-accent-light: hsl(41, 90%, 65%);
+            --color-bg: hsl(0, 0%, 100%);
+            --color-card: hsl(0, 0%, 100%);
+            --color-text: hsl(231, 100%, 15%);
+            --color-text-muted: hsl(231, 30%, 45%);
+            --color-border: hsl(231, 30%, 88%);
+            --shadow-card: 0 4px 20px -2px rgba(0, 20, 137, 0.1);
+            --shadow-hover: 0 8px 30px -4px rgba(0, 20, 137, 0.15);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, var(--color-bg) 0%, hsl(231, 30%, 96%) 100%);
+            color: var(--color-text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 56rem;
+        }
+
+        .logo {
+            width: 120px;
+            height: auto;
+            margin: 0 auto 2rem;
+            display: block;
+        }
+
+        .card {
+            background: var(--color-card);
+            border-radius: 1.5rem;
+            padding: 3rem;
+            box-shadow: var(--shadow-card);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-hover);
+        }
+
+        .progress-container {
+            margin-bottom: 2rem;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+            font-size: 0.875rem;
+            color: var(--color-text-muted);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 0.75rem;
+            background: hsl(231, 30%, 92%);
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+            border-radius: 9999px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .question-card {
+            animation: slideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .question-card.slide-out {
+            animation: slideOut 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--color-text);
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        h2 {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: var(--color-text);
+            margin-bottom: 1rem;
+            line-height: 1.3;
+        }
+
+        .subtitle {
+            font-size: 1.125rem;
+            color: var(--color-text-muted);
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .required-label {
+            font-size: 0.875rem;
+            color: var(--color-text-muted);
+            margin-bottom: 1rem;
+        }
+
+        .required-star {
+            color: var(--color-accent);
+            margin-left: 0.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 1rem;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.125rem;
+            border: 2px solid var(--color-border);
+            border-radius: 0.75rem;
+            background: var(--color-bg);
+            color: var(--color-text);
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px hsla(231, 100%, 27%, 0.1);
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        button {
+            padding: 0.875rem 2rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: var(--color-primary);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-primary:hover {
+            background: var(--color-primary-light);
+            transform: scale(1.02);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--color-primary);
+            border: 2px solid var(--color-primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        .btn-secondary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary:disabled:hover {
+            background: transparent;
+            color: var(--color-primary);
+        }
+
+        .start-button {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+            color: white;
+            padding: 1.25rem 3rem;
+            font-size: 1.25rem;
+            width: 100%;
+            max-width: 300px;
+            margin: 2rem auto 0;
+            display: block;
+        }
+
+        .start-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px -4px rgba(0, 20, 137, 0.4);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 3rem;
+            color: var(--color-text-muted);
+            font-size: 0.875rem;
+        }
+
+        .helper-text {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: var(--color-text-muted);
+            font-size: 0.875rem;
+        }
+
+        .toast {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            background: white;
+            padding: 1rem 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.3);
+            display: none;
+            animation: slideInRight 0.3s ease-out;
+            z-index: 1000;
+            max-width: 400px;
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        .toast.error {
+            border-left: 4px solid hsl(0, 84%, 60%);
+        }
+
+        .toast.success {
+            border-left: 4px solid var(--color-primary);
+        }
+
+        .toast-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            color: var(--color-text);
+        }
+
+        .toast-message {
+            font-size: 0.875rem;
+            color: var(--color-text-muted);
+        }
+
+        .thank-you-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 2rem;
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: scaleIn 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .checkmark {
+            width: 40px;
+            height: 40px;
+            stroke: white;
+            stroke-width: 3;
+            fill: none;
+            animation: drawCheck 0.6s ease-out 0.3s forwards;
+            stroke-dasharray: 100;
+            stroke-dashoffset: 100;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                opacity: 1;
+                transform: translateX(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+            }
+            to {
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: scale(0);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes drawCheck {
+            to {
+                stroke-dashoffset: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .card {
+                padding: 2rem 1.5rem;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            h2 {
+                font-size: 1.5rem;
+            }
+
+            .subtitle {
+                font-size: 1rem;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn-secondary {
+                order: 2;
+            }
+
+            .btn-primary {
+                order: 1;
+            }
+
+            .toast {
+                right: 1rem;
+                left: 1rem;
+                top: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Welcome Screen -->
+        <div id="welcomeScreen" class="card">
+            <img src="assets/logo.png" alt="Miriam College Logo" class="logo">
+            <h1 style="text-align: center;">Welcome to the Departmental Digital Tools & Process Mapping Survey</h1>
+            <p class="subtitle" style="text-align: center;">
+                Your feedback helps us improve how we teach, collaborate, and communicate. This survey will take approximately 5-7 minutes to complete.
+            </p>
+            <button class="start-button" onclick="startSurvey()">
+                Start Survey →
+            </button>
+        </div>
+
+        <!-- Survey Screen -->
+        <div id="surveyScreen" class="hidden">
+            <div class="progress-container">
+                <div class="progress-text">
+                    <span><strong>Question <span id="currentStep">1</span> of <span id="totalSteps">10</span></strong></span>
+                    <span id="progressPercent">10%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 10%"></div>
+                </div>
+            </div>
+
+            <div class="card question-card" id="questionCard">
+                <h2 id="questionLabel"></h2>
+                <p class="required-label" id="requiredLabel"></p>
+                <div id="inputContainer"></div>
+                
+                <div class="button-group">
+                    <button class="btn-secondary" id="backBtn" onclick="goBack()">
+                        ← Back
+                    </button>
+                    <button class="btn-primary" id="nextBtn" onclick="goNext()">
+                        <span id="nextBtnText">Next</span> →
+                    </button>
+                </div>
+
+                <p class="helper-text">Press Enter to continue</p>
+            </div>
+        </div>
+
+        <!-- Thank You Screen -->
+        <div id="thankYouScreen" class="hidden card">
+            <div class="thank-you-icon">
+                <svg class="checkmark" viewBox="0 0 52 52">
+                    <path d="M14 27l8 8 16-16"/>
+                </svg>
+            </div>
+            <h1 style="text-align: center;">Thank You!</h1>
+            <p class="subtitle" style="text-align: center;">
+                Your responses have been submitted successfully. We appreciate you taking the time to help us improve our digital tools and processes.
+            </p>
+            <p style="text-align: center; color: var(--color-text-muted); margin-top: 1.5rem;">
+                The Digital Learning & Innovation Office will review your feedback to enhance our services.
+            </p>
+        </div>
+
+        <footer class="footer">
+            <p>Miriam College | ICTO - Education Technology</p>
+        </footer>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <div class="toast-title" id="toastTitle"></div>
+        <div class="toast-message" id="toastMessage"></div>
+    </div>
+
+    <script>
+        // Supabase Configuration
+        const supabaseUrl = 'https://jlhjmcuvnryinfhyhuzb.supabase.co';
+        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpsaGptY3V2bnJ5aW5maHlodXpiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjE3Mzg3MzMsImV4cCI6MjA3NzMxNDczM30.f0Dy_sniolI4LHMQkvVyAj5ez9qsZ73P8s5ui68AwAs';
+        const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+
+        // Survey Questions
+        const questions = [
+            {
+                id: 'email',
+                label: 'What is your Email Address?',
+                placeholder: 'e.g., john.doe@mc.edu.ph',
+                type: 'email',
+                required: true
+            },
+            {
+                id: 'department',
+                label: 'What is your Department or Unit?',
+                placeholder: 'e.g., Computer Science Department',
+                type: 'text',
+                required: true
+            },
+            {
+                id: 'role',
+                label: 'What is your Role?',
+                placeholder: 'e.g., Faculty Member, Staff, Administrator',
+                type: 'text',
+                required: true
+            },
+            {
+                id: 'yearsOfService',
+                label: 'How many Years of Service do you have at the Institution?',
+                placeholder: 'e.g., 5 years',
+                type: 'text',
+                required: true
+            },
+            {
+                id: 'teachingTools',
+                label: 'What tools or platforms do you currently use for teaching and learning?',
+                placeholder: 'e.g., Google Classroom, Zoom, Canvas, etc.',
+                type: 'textarea',
+                required: true
+            },
+            {
+                id: 'communicationTools',
+                label: 'What tools or platforms do you use for communication or coordination with other faculty or staff?',
+                placeholder: 'e.g., Email, Microsoft Teams, Slack, etc.',
+                type: 'textarea',
+                required: true
+            },
+            {
+                id: 'requestHandling',
+                label: 'What tools or methods are used when handling requests, issues, or technical concerns?',
+                placeholder: 'e.g., Help desk system, email, phone calls, etc.',
+                type: 'textarea',
+                required: true
+            },
+            {
+                id: 'challenges',
+                label: 'What are your current challenges or pain points with these tools or processes?',
+                placeholder: 'Share any difficulties or frustrations you experience...',
+                type: 'textarea',
+                required: true
+            },
+            {
+                id: 'improvements',
+                label: 'What do you wish could be improved or automated in your department\'s workflow?',
+                placeholder: 'Share your ideas for improvement...',
+                type: 'textarea',
+                required: true
+            },
+            {
+                id: 'comments',
+                label: 'Additional comments or suggestions',
+                placeholder: 'Any other feedback you\'d like to share...',
+                type: 'textarea',
+                required: false
+            }
+        ];
+
+        // State
+        let currentStep = 0;
+        const formData = {};
+
+        // Initialize form data
+        questions.forEach(q => {
+            formData[q.id] = '';
+        });
+
+        // Show toast notification
+        function showToast(title, message, type = 'error') {
+            const toast = document.getElementById('toast');
+            const toastTitle = document.getElementById('toastTitle');
+            const toastMessage = document.getElementById('toastMessage');
+            
+            toastTitle.textContent = title;
+            toastMessage.textContent = message;
+            toast.className = `toast ${type} show`;
+            
+            setTimeout(() => {
+                toast.className = 'toast';
+            }, 3000);
+        }
+
+        // Start survey
+        function startSurvey() {
+            document.getElementById('welcomeScreen').classList.add('hidden');
+            document.getElementById('surveyScreen').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        // Render current question
+        function renderQuestion() {
+            const question = questions[currentStep];
+            const questionCard = document.getElementById('questionCard');
+            
+            // Update progress
+            document.getElementById('currentStep').textContent = currentStep + 1;
+            document.getElementById('totalSteps').textContent = questions.length;
+            const percent = Math.round(((currentStep + 1) / questions.length) * 100);
+            document.getElementById('progressPercent').textContent = percent + '%';
+            document.getElementById('progressFill').style.width = percent + '%';
+
+            // Update question label
+            document.getElementById('questionLabel').innerHTML = question.label + 
+                (question.required ? '<span class="required-star">*</span>' : '');
+            
+            document.getElementById('requiredLabel').textContent = 
+                question.required ? 'This question is required' : 'This question is optional';
+
+            // Create input
+            const inputContainer = document.getElementById('inputContainer');
+            inputContainer.innerHTML = '';
+            
+            let input;
+            if (question.type === 'textarea') {
+                input = document.createElement('textarea');
+            } else {
+                input = document.createElement('input');
+                input.type = question.type;
+            }
+            
+            input.id = 'currentInput';
+            input.placeholder = question.placeholder;
+            input.value = formData[question.id] || '';
+            input.addEventListener('keydown', handleKeyPress);
+            
+            inputContainer.appendChild(input);
+            
+            // Update buttons
+            document.getElementById('backBtn').disabled = currentStep === 0;
+            document.getElementById('nextBtnText').textContent = 
+                currentStep === questions.length - 1 ? 'Submit' : 'Next';
+            
+            // Focus input
+            setTimeout(() => input.focus(), 100);
+
+            // Remove animation class and re-add it
+            questionCard.classList.remove('slide-out');
+            questionCard.style.animation = 'none';
+            setTimeout(() => {
+                questionCard.style.animation = '';
+            }, 10);
+        }
+
+        // Handle keyboard
+        function handleKeyPress(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                goNext();
+            }
+        }
+
+        // Go to next question
+        function goNext() {
+            const question = questions[currentStep];
+            const input = document.getElementById('currentInput');
+            const value = input.value.trim();
+
+            // Save current value
+            formData[question.id] = value;
+
+            // Validate required fields
+            if (question.required && !value) {
+                showToast('Required Field', 'Please answer this question before proceeding.', 'error');
+                return;
+            }
+
+            // Validate email
+            if (question.type === 'email' && value) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(value)) {
+                    showToast('Invalid Email', 'Please enter a valid email address.', 'error');
+                    return;
+                }
+            }
+
+            // Move to next or submit
+            if (currentStep < questions.length - 1) {
+                currentStep++;
+                renderQuestion();
+            } else {
+                submitSurvey();
+            }
+        }
+
+        // Go back
+        function goBack() {
+            if (currentStep > 0) {
+                const question = questions[currentStep];
+                const input = document.getElementById('currentInput');
+                formData[question.id] = input.value.trim();
+                
+                currentStep--;
+                renderQuestion();
+            }
+        }
+
+        // Submit survey
+        async function submitSurvey() {
+            try {
+                // Prepare data for Supabase
+                const submissionData = {
+                    email: formData.email,
+                    department: formData.department,
+                    role: formData.role,
+                    years_of_service: formData.yearsOfService,
+                    teaching_tools: formData.teachingTools,
+                    communication_tools: formData.communicationTools,
+                    request_handling: formData.requestHandling,
+                    challenges: formData.challenges,
+                    improvements: formData.improvements,
+                    comments: formData.comments || null
+                };
+
+                // Insert into Supabase
+                const { data, error } = await supabase
+                    .from('survey_responses')
+                    .insert([submissionData]);
+
+                if (error) {
+                    console.error('Supabase error:', error);
+                    showToast('Error', 'Failed to submit survey. Please try again.', 'error');
+                    return;
+                }
+
+                // Also save to localStorage as backup
+                const submissions = JSON.parse(localStorage.getItem('surveySubmissions') || '[]');
+                submissions.push({
+                    ...formData,
+                    timestamp: new Date().toISOString()
+                });
+                localStorage.setItem('surveySubmissions', JSON.stringify(submissions));
+
+                // Show thank you screen
+                document.getElementById('surveyScreen').classList.add('hidden');
+                document.getElementById('thankYouScreen').classList.remove('hidden');
+                
+                showToast('Success!', 'Your responses have been submitted successfully.', 'success');
+            } catch (err) {
+                console.error('Submit error:', err);
+                showToast('Error', 'An unexpected error occurred. Please try again.', 'error');
+            }
+        }
+    </script>
+</body>
+</html>
